@@ -1,0 +1,43 @@
+{
+  "name": "Учебная заявка CRM",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "practice-lead", "responseMode": "responseNode", "options": {}},
+      "id": "405332eb-5c7f-4d82-9dd7-665ce6951a11",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b51afa35-08b2-4aed-b85f-7c9ab669c317"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8771/leads",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {"response": {"response": {"fullResponse": true, "neverError": true}}}
+      },
+      "id": "766231b1-4120-4c8f-b0ea-5865113575b8",
+      "name": "CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {"respondWith": "json", "responseBody": "={{ $json.body }}", "options": {"responseCode": "={{ $json.statusCode }}"}},
+      "id": "d172c234-15cd-4467-888c-3af6e075447b",
+      "name": "Ответ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "CRM", "type": "main", "index": 0}]]},
+    "CRM": {"main": [[{"node": "Ответ", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "active": false
+}
